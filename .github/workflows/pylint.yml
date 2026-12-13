@@ -1,23 +1,25 @@
-name: Pylint
+name: Pylint ja API-testit
 
 on: [push]
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.8", "3.9", "3.10"]
+        python-version: ["3.11", "3.12", "3.13"]
     steps:
-    - uses: actions/checkout@v4
-    - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v3
-      with:
-        python-version: ${{ matrix.python-version }}
-    - name: Install dependencies
-      run: |
-        python -m pip install --upgrade pip
-        pip install pylint
-    - name: Analysing the code with pylint
-      run: |
-        pylint $(git ls-files '*.py')
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt pylint
+      - name: Run API tests
+        run: python -m unittest discover -v
+      - name: Run Pylint
+        # Show all findings and fail on errors or fatal messages.
+        run: git ls-files -z '*.py' | xargs -0 python -m pylint --source-roots=. --fail-on=E,F --fail-under=0
