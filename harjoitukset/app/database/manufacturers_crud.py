@@ -1,38 +1,34 @@
-from itertools import count
-
 from fastapi import HTTPException, Response, status
+from sqlmodel import Session, select
 
 from .models import ManufacturerBase, ManufacturerOut
 
-manufacturers = {
-    0: ManufacturerOut(id=0, name="Hoka"),
-    1: ManufacturerOut(id=1, name="Nike"),
-}
-# Laskuri toimii myös silloin, kun kaikki rivit on poistettu.
-manufacturer_ids = count(max(manufacturers, default=-1) + 1)
 
-
-def get_manufacturers(manufacturer: str = ""):
+def get_manufacturers(session: Session, manufacturer: str = ""):
+    query = select(ManufacturerOut)
     if manufacturer:
-        return [item for item in manufacturers.values() if item.name == manufacturer]
-    return list(manufacturers.values())
+        query = query.where(ManufacturerOut.name == manufacturer)
+    return session.exec(query.order_by(ManufacturerOut.id)).all()
 
 
-def create_new_manufacturer(manufacturer_in: ManufacturerBase):
-    manufacturer = ManufacturerOut(id=next(manufacturer_ids), **manufacturer_in.model_dump())
-    manufacturers[manufacturer.id] = manufacturer
+def create_new_manufacturer(session: Session, manufacturer_in: ManufacturerBase):
+    manufacturer = ManufacturerOut.model_validate(manufacturer_in)
+    session.add(manufacturer)
+    session.commit()
+    session.refresh(manufacturer)
     return manufacturer
 
 
-def get_manufacturer_by_id(manufacturer_id: int):
-    manufacturer = manufacturers.get(manufacturer_id)
+def get_manufacturer_by_id(session: Session, manufacturer_id: int):
+    manufacturer = session.get(ManufacturerOut, manufacturer_id)
     if manufacturer is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
                             detail=f"manufacturer with id {manufacturer_id} not found.")
     return manufacturer
 
 
-def delete_manufacturer_by_id(manufacturer_id: int):
-    manufacturer = get_manufacturer_by_id(manufacturer_id)
-    del manufacturers[manufacturer.id]
+def delete_manufacturer_by_id(session: Session, manufacturer_id: int):
+    manufacturer = get_manufacturer_by_id(session, manufacturer_id)
+    session.delete(manufacturer)
+    session.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)

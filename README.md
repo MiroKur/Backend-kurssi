@@ -1,7 +1,14 @@
 # Backend-kurssi
 SAMKin backend-kurssin materiaalit ja harjoitukset.
 
-## Sovellusten käynnistäminen
+## Viikko 8 – SQLite ja SQLModel
+
+Aja komennot projektin juuresta virtuaaliympäristössä (Python 3.11 tai uudempi).
+Asenna riippuvuudet kerran ja käynnistä sovellukset eri terminaaleissa.
+
+```powershell
+python -m pip install -r requirements.txt
+```
 
 Harjoitusten työstöprojektin kenkä-API:
 
@@ -15,26 +22,36 @@ Loppuharjoituksen kirja-API:
 python -m uvicorn loppuharjoitus.app.main:app --reload --port 8001
 ```
 
-## Viikko 7 – reitit ja tietokantatoiminnot
+## Kokeile Swaggerissa
 
-Käynnistä sovellukset projektin juuresta eri terminaaleissa. Tiedot ovat muistissa ja palautuvat alkutilaan käynnistyksen yhteydessä.
+Tietokannat luodaan tyhjinä ensimmäisellä käynnistyskerralla. Tiedostot ovat
+`loppuharjoitus/app/database/books.db` ja `harjoitukset/app/database/shoes.db`.
+Ne säilyvät käynnistysten välillä samalla koneella ja jäävät Gitin ulkopuolelle.
 
-| Sovellus | Swagger | Resurssit |
-| --- | --- | --- |
-| Harjoitukset | http://127.0.0.1:8000/docs | `/shoes`, `/manufacturers` |
-| Loppuharjoitus | http://127.0.0.1:8001/docs | `/books`, `/authors` |
+### [Kirja-API](http://127.0.0.1:8001/docs)
 
-Molemmissa sovelluksissa `app/main.py` liittää reitit sovellukseen komennolla `include_router`.
-Esimerkiksi `GET /authors/1` ohjautuu tiedostoon `routers/author.py`, jossa
-`prefix="/authors"` ja `@router.get("/{author_id}")` muodostavat yhdessä polun.
-`database/authors_crud.py` hakee kirjailijan muistista. Vastausmalli löytyy tiedostosta `database/models.py`.
+1. Lisää kirjailija pyynnöllä `POST /authors` ja rungolla `{"name":"Minna Canth"}`.
+2. Käytä vastauksen tunnistetta luvun 1 paikalla. Lähetä `POST /books` ja `{"name":"Työmiehen vaimo","author_id":1}`.
+3. Hae kirjailijan kirjat pyynnöllä `GET /books?author_id=1`. Käynnistä palvelin uudelleen ja toista haku.
+4. Vertaa vastauksia `GET /authors` ja `GET /authors/1`. Vain yksittäisen kirjailijan mukana tulevat kirjat. Vastaavasti `GET /books/{book_id}` näyttää kirjailijan tiedot.
+5. Jos poistat kirjailijan, kirjat säilyvät ja niiden `author_id` saa arvon `null`.
 
-1. Lisää kirjailija pyynnöllä `POST /authors` ja rungolla `{"name": "Minna Canth"}`.
-2. Tarkista palautunut tunniste ja käytä sitä kirjan luonnissa, esimerkiksi `POST /books` ja `{"name": "Työmiehen vaimo", "author": 3}`.
-3. Hae kirjat pyynnöllä `GET /books?author_id=3`. Kirjailijan omassa vastauksessa näkyvät vain nimi ja tunniste.
+Uutta kirjaa luotaessa kirjailijan täytyy löytyä kannasta. Viikon 7 kenttänimi
+`author` toimii edelleen syötteessä. Käytä vastauksissa tunnisteena kenttää `author_id`.
 
-Valmistajan voi lisätä samalla tavalla pyynnöllä `POST /manufacturers` ja rungolla `{"name": "Asics"}`.
-Kengissä valmistaja on merkkijono, joten haku toimii nimellä, esimerkiksi `GET /shoes?manufacturer=Hoka`.
-Kaikki resurssit tukevat myös poistoa tunnisteella. Kirjailijan tai valmistajan poistaminen jättää kirjat ja kengät ennalleen.
+### [Kenkä-API](http://127.0.0.1:8000/docs)
 
-Rakenteen pohjana ovat opettajan [kenkäesimerkki](https://gist.github.com/juhosa/6267772dec665c648fd691df031ef766) ja [kirjaesimerkki](https://gist.github.com/juhosa/b6dee97fcd7d723bf66b298e85b3948f).
+Lisää `POST /manufacturers` ja `{"name":"Hoka"}`, sitten `POST /shoes` ja
+`{"model":"Speedgoat 5","manufacturer":"Hoka"}`. Kokeile `GET /shoes?manufacturer=Hoka`.
+Valmistaja on kengässä edelleen tekstiä kuten luentoesimerkissä.
+
+## Miten tallennus toimii?
+
+Käynnistyksessä `lifespan` kutsuu funktiota `create_db()`, joka luo puuttuvat taulut.
+Reitittimen `SessionDep` pyytää FastAPIa avaamaan istunnon pyynnön ajaksi.
+Esimerkiksi `books_crud.py` muuntaa syötteen tietokantariviksi, lisää sen istuntoon
+(`add`), vahvistaa muutoksen (`commit`) ja lukee tietokannan antaman tunnisteen (`refresh`).
+
+Aja testit komennolla `python -m unittest -v test_viikko8`. Ne käyttävät väliaikaisia tietokantoja.
+
+Opettajan esimerkit ovat [luentosofta](https://gist.github.com/juhosa/3aa8cbbc0ac5427e04793cd9667b9bfa) ja [Kirja-API](https://gist.github.com/juhosa/657516a8648459eabe301bea004ef510).
