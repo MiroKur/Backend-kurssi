@@ -1,39 +1,34 @@
-from itertools import count
-
 from fastapi import HTTPException, Response, status
+from sqlmodel import Session, select
 
 from .models import ShoeIn, ShoeOut
 
-shoes = {
-    0: ShoeOut(id=0, model="Speedgoat 5", manufacturer="Hoka"),
-    1: ShoeOut(id=1, model="Air Zoom", manufacturer="Nike"),
-    2: ShoeOut(id=2, model="Speedgoat 4", manufacturer="Hoka"),
-}
-# Laskuri toimii myös silloin, kun kaikki rivit on poistettu.
-shoe_ids = count(max(shoes, default=-1) + 1)
 
-
-def get_all_shoes(manufacturer: str = ""):
+def get_all_shoes(session: Session, manufacturer: str = ""):
+    query = select(ShoeOut)
     if manufacturer:
-        return [item for item in shoes.values() if item.manufacturer == manufacturer]
-    return list(shoes.values())
+        query = query.where(ShoeOut.manufacturer == manufacturer)
+    return session.exec(query.order_by(ShoeOut.id)).all()
 
 
-def create_new_shoe(shoe_in: ShoeIn):
-    shoe = ShoeOut(id=next(shoe_ids), **shoe_in.model_dump())
-    shoes[shoe.id] = shoe
+def create_new_shoe(session: Session, shoe_in: ShoeIn):
+    shoe = ShoeOut.model_validate(shoe_in)
+    session.add(shoe)
+    session.commit()
+    session.refresh(shoe)
     return shoe
 
 
-def get_shoe_by_id(shoe_id: int):
-    shoe = shoes.get(shoe_id)
+def get_shoe_by_id(session: Session, shoe_id: int):
+    shoe = session.get(ShoeOut, shoe_id)
     if shoe is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
                             detail=f"shoe with id {shoe_id} not found.")
     return shoe
 
 
-def delete_shoe_by_id(shoe_id: int):
-    shoe = get_shoe_by_id(shoe_id)
-    del shoes[shoe.id]
+def delete_shoe_by_id(session: Session, shoe_id: int):
+    shoe = get_shoe_by_id(session, shoe_id)
+    session.delete(shoe)
+    session.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
