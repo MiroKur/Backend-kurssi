@@ -1,4 +1,9 @@
+# API-kehys ja palvelin.
 fastapi>=0.121.1,<1
 uvicorn>=0.30,<1
+
+# Tietokantamallit ja kyselyrajapinta; versioväli seuraa BandAPI-harjoituksen tarvetta.
 sqlmodel>=0.0.27,<0.1
+
+# TestClient tarvitsee HTTPX:n testipyyntöjen lähettämiseen.
 httpx>=0.28,<1

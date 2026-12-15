@@ -1,23 +1,28 @@
+# Tarkista API-testit ja Python-koodi aina, kun muutoksia pusketaan GitHubiin.
 name: Pylint ja API-testit
 
 on: [push]
 
+# Työnkulku tarvitsee vain lähdekoodin lukuoikeuden.
 permissions:
   contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    # Aja samat tarkistukset kaikilla tuetuilla Python-versioilla.
     strategy:
       matrix:
         python-version: ["3.11", "3.12", "3.13"]
     steps:
+      # Lataa repositorio ja valitse matriisin mukainen Python-versio.
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install dependencies
         run: python -m pip install -r requirements.txt pylint
+      # Testit suoritetaan ennen linttausta, jotta virheellinen toiminta pysäyttää työn.
       - name: Run API tests
         run: python -m unittest discover -v
       - name: Run Pylint

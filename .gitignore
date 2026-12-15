@@ -1,7 +1,12 @@
+# Paikallisen Python-ympäristön ja suorittamisen tuottamat tiedostot.
 .venv/
 __pycache__/
 *.py[cod]
+
+# Paikalliset asetukset ja kurssitiedosto eivät kuulu versionhallintaan.
 .env
 Komentoja BACKEND kurssille.docx
+
+# Sovellusten SQLite-kannat luodaan paikallisesti, joten niitä ei jaeta Gitissä.
 *.db
 *.db-*

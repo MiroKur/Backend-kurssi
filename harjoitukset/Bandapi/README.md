@@ -51,3 +51,12 @@ Reitittimet määrittelevät HTTP-pyynnöt ja vastausmallit. Tietokantakyselyt l
 ## Testit
 
 Aja repon juuresta `python -m unittest harjoitukset.Bandapi.test_api -v`. Testit käyttävät väliaikaista tietokantaa.
+
+## Mistä koodi löytyy?
+
+`main.py` alustaa tietokannan ja liittää reitittimet sovellukseen. `routers/`
+muuntaa HTTP-pyynnöt kutsuiksi `database/`-kansion CRUD-funktioihin. CRUD-koodi
+tekee kyselyt ja tallennukset, ja `models.py` määrittelee syötemallit,
+tietokantataulut sekä vastauksissa palautettavat kentät. `database.py` määrittää
+SQLite-tiedoston sijainnin ja pyyntökohtaisen istunnon. `test_api.py` käy API:n
+läpi HTTP:n kautta erillisellä väliaikaisella kannalla.

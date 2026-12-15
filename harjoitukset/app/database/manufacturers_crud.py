@@ -1,3 +1,5 @@
+"""Valmistajataulun tietokantaoperaatiot."""
+
 from fastapi import HTTPException, Response, status
 from sqlmodel import Session, select
 
@@ -5,6 +7,7 @@ from .models import ManufacturerBase, ManufacturerOut
 
 
 def get_manufacturers(session: Session, manufacturer: str = ""):
+    """Listaa valmistajat id-järjestyksessä; nimi-parametri rajaa täsmähakuun."""
     query = select(ManufacturerOut)
     if manufacturer:
         query = query.where(ManufacturerOut.name == manufacturer)
@@ -12,6 +15,7 @@ def get_manufacturers(session: Session, manufacturer: str = ""):
 
 
 def create_new_manufacturer(session: Session, manufacturer_in: ManufacturerBase):
+    """Luo valmistajarivin, vahvista transaktio ja lataa generoitu id."""
     manufacturer = ManufacturerOut.model_validate(manufacturer_in)
     session.add(manufacturer)
     session.commit()
@@ -20,6 +24,7 @@ def create_new_manufacturer(session: Session, manufacturer_in: ManufacturerBase)
 
 
 def get_manufacturer_by_id(session: Session, manufacturer_id: int):
+    """Hae valmistaja pääavaimella ja muuta puuttuva tietue HTTP 404 -virheeksi."""
     manufacturer = session.get(ManufacturerOut, manufacturer_id)
     if manufacturer is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
@@ -28,6 +33,7 @@ def get_manufacturer_by_id(session: Session, manufacturer_id: int):
 
 
 def delete_manufacturer_by_id(session: Session, manufacturer_id: int):
+    """Poista valmistaja; palautettava 204-vastaus ei sisällä runkoa."""
     manufacturer = get_manufacturer_by_id(session, manufacturer_id)
     session.delete(manufacturer)
     session.commit()

@@ -1,4 +1,5 @@
 """Käytä testissä omia tietokantoja, jotta harjoitusdata säilyy."""
+
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
@@ -15,19 +16,26 @@ from loppuharjoitus.app.main import app as book_app
 
 
 class SQLiteTest(TestCase):
+    """Testaa kirja- ja kenkä-APIen pysyvyyttä erillisissä väliaikaisissa kannoissa."""
+
     def setUp(self):
+        # Yksi väliaikainen kansio sisältää molemmat testitietokannat.
         folder = TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         for db in (books, shoes):
+            # Vaihda sovelluksen moottori ennen lifespanin suorittamaa create_db-kutsua.
             path = Path(folder.name) / db.db_path.name
             engine = create_engine(f"sqlite:///{path}", connect_args={"check_same_thread": False})
             if db is books:
+                # Tuotantokannan yhteyskuuntelija ei siirry testimoottoriin automaattisesti.
                 event.listen(engine, "connect", books.enable_foreign_keys)
             self.addCleanup(engine.dispose)
             self.enterContext(patch.object(db, "engine", engine))
 
     def test_books(self):
+        """Tarkista luonti, validointi, haku, poisto ja tietojen säilyminen käynnistyksissä."""
         with TestClient(book_app) as api:
+            # Ensimmäinen käynnistys luo taulut ja API dokumentaation.
             self.assertEqual(api.get("/openapi.json").status_code, 200)
             author = api.post("/authors", json={"name": "Minna Canth"}).json()
             data = {"name": "Työmiehen vaimo", "author_id": author["id"]}
@@ -37,6 +45,7 @@ class SQLiteTest(TestCase):
             book_id = result.json()["id"]
             self.assertEqual(api.post("/books", json=dict(data, name=" ")).status_code, 422)
             self.assertEqual(api.post("/books", json=dict(data, author_id=99)).status_code, 404)
+        # Uusi TestClient käynnistää sovelluksen uudelleen samalla testikannalla.
         books.engine.dispose()
         with TestClient(book_app) as api:
             self.assertEqual(api.get("/books?author_id=1").json(), [dict(data, id=book_id)])
@@ -49,6 +58,7 @@ class SQLiteTest(TestCase):
             self.assertEqual(api.get("/authors").json(), [])
 
     def test_shoes(self):
+        """Varmista, että kengät ja valmistajat säilyvät SQLite-tietokannassa."""
         with TestClient(shoe_app) as api:
             self.assertEqual(api.post("/manufacturers", json={"name": "Hoka"}).status_code, 201)
             data = {"model": "Speedgoat", "manufacturer": "Hoka"}

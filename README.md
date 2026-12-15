@@ -54,4 +54,22 @@ Esimerkiksi `books_crud.py` muuntaa syötteen tietokantariviksi, lisää sen ist
 
 Aja testit komennolla `python -m unittest -v test_viikko8`. Ne käyttävät väliaikaisia tietokantoja.
 
+## Koodin lukeminen ja debuggaus
+
+Repositoriossa on kolme erillistä API-sovellusta:
+
+- `harjoitukset/app` sisältää kenkä- ja valmistaja-API:n.
+- `loppuharjoitus/app` sisältää kirja- ja kirjailija-API:n.
+- `harjoitukset/Bandapi` sisältää bändi- ja julkaisu-API:n.
+
+Pyyntöä seuratessa aloita sovelluksen `main.py`-tiedostosta: se alustaa tietokannan
+ja rekisteröi reitittimet. `routers`-kansion funktio vastaanottaa HTTP-pyynnön,
+`database/*_crud.py` suorittaa tietokantaoperaation ja `database/models.py`
+määrittelee syötteiden, taulujen ja vastausten rakenteet. Tietokantayhteys,
+istunto ja tietokannan tiedostopolku löytyvät saman kansion `database.py`-tiedostosta.
+
+Testit käyttävät väliaikaisia SQLite-tietokantoja, joten niiden ajaminen ei muuta
+paikallisia harjoitustietoja. API-testit voi ajaa kaikki kerralla komennolla
+`python -m unittest discover -v`.
+
 Opettajan esimerkit ovat [luentosofta](https://gist.github.com/juhosa/3aa8cbbc0ac5427e04793cd9667b9bfa) ja [Kirja-API](https://gist.github.com/juhosa/657516a8648459eabe301bea004ef510).

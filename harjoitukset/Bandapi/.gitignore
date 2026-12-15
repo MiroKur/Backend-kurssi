@@ -1,2 +1,5 @@
+# Python tallentaa välimuistit automaattisesti; ne eivät ole sovelluksen lähdekoodia.
 __pycache__/
+
+# Bändien paikallinen SQLite-tietokanta luodaan sovelluksen käynnistyksessä.
 *.db*

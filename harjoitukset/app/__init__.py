@@ -1,0 +1,1 @@
+"""Harjoitusten kenkä-API:n sovelluspaketti."""

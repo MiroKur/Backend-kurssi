@@ -1,3 +1,5 @@
+"""BandAPI:n HTTP-testit eristetyllä, automaattisesti poistuvalla testikannalla."""
+
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
@@ -11,14 +13,19 @@ from .main import app
 
 
 class BandApiTests(TestCase):
+    """Tarkista onnistuneet pyynnöt sekä tärkeimmät virhepolut reittien kautta."""
+
     def setUp(self):
+        # Testikanta luodaan tilapäiseen kansioon, jotta oikeaa bands.db:tä ei muuteta.
         folder = self.enterContext(TemporaryDirectory())
         engine = create_engine(f"sqlite:///{Path(folder) / 'test.db'}")
         self.addCleanup(engine.dispose)
+        # Korvaa tuotannon moottori ennen TestClientin käynnistämää lifespan-vaihetta.
         self.enterContext(patch.object(database, "engine", engine))
         self.client = self.enterContext(TestClient(app))
 
     def test_bands(self):
+        """Varmista bändin luonti, listaus, nimitarkka suodatus ja tyhjä hakutulos."""
         c = self.client
         response = c.post("/bands", json={"name": "Muse"})
         self.assertEqual(response.status_code, 201)
@@ -32,6 +39,7 @@ class BandApiTests(TestCase):
         self.assertEqual(c.get("/bands?band_name=Unknown").json(), [])
 
     def test_publications(self):
+        """Testaa julkaisun luonti, bändisuhteen vastaukset, poisto ja 404."""
         c = self.client
         band = {"name": "Nightwish", "year_of_foundation": 1996}
         c.post("/bands", json=band)
@@ -52,6 +60,7 @@ class BandApiTests(TestCase):
         self.assertEqual(c.get("/publications/1").status_code, 404)
 
     def test_errors(self):
+        """Varmista, että puuttuvat tunnisteet ja virheelliset syötteet saavat virheet."""
         c = self.client
         self.assertEqual(c.get("/bands/99").status_code, 404)
         self.assertEqual(c.delete("/publications/99").status_code, 404)

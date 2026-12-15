@@ -1,5 +1,10 @@
+# HTTP-palvelin ja FastAPI-reitit.
 fastapi
 uvicorn
+
+# SQLModel yhdistää Pydantic-mallit ja SQLAlchemy-tietokantakyselyt.
 sqlmodel>=0.0.22
+
+# Pyyntömallien validointi sekä FastAPI-testien HTTP-asiakas.
 pydantic>=2.0
 httpx
